@@ -1,72 +1,290 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chuka Delivery</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chuka Delivery - Food Delivery in Chuka</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#FFF8F0}
-header{background:#111;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;z-index:100}
-.logo{font-size:22px;font-weight:900;color:#fff}.logo span{color:#FF6B00}
-header button{background:#FF6B00;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:700;cursor:pointer}
-.hero{background:#FF6B00;color:#fff;padding:28px 16px;border-radius:0 0 24px 24px;text-align:center}
-.hero h1{font-size:30px}.hero input{width:90%;max-width:400px;padding:12px;border:0;border-radius:25px;margin-top:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 14px 120px}
-.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.card img{width:100%;height:120px;object-fit:cover}
-.price{color:#FF6B00;font-weight:900}
-.add{width:100%;background:#111;color:#fff;border:0;padding:9px;border-radius:10px;margin-top:6px;font-weight:700}
-.cart-bar{position:fixed;bottom:14px;left:14px;right:14px;background:#111;color:#fff;padding:14px;border-radius:16px;display:flex;justify-content:space-between;z-index:90}
-.cart-bar button{background:#FF6B00;border:0;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800}
-.support{position:fixed;bottom:90px;right:14px;background:#25D366;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;z-index:90}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:200;overflow-y:auto}
-.modal.open{display:block}
-.sheet{background:#fff;width:100%;max-width:500px;margin:20px auto;border-radius:20px;padding:20px}
-.sheet input,.sheet select,.sheet textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-top:5px}
-.sheet button{width:100%;padding:13px;border:0;border-radius:12px;background:#FF6B00;color:#fff;font-weight:800;margin-top:12px}
-.sheet label{font-size:13px;font-weight:700;display:block;margin-top:12px}
-.link{color:#FF6B00;text-align:center;display:block;margin-top:10px;cursor:pointer}
-.badge{background:#FF6B00;color:#fff;font-size:11px;padding:3px 7px;border-radius:10px}
-</style></head>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#fff7ed}
+header{background:#ea580c;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:22px}
+header button{background:#fff;color:#ea580c;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer;margin-left:5px}
+#statusBar{text-align:center;padding:8px;background:#dcfce7;font-weight:bold}
+.container{max-width:1000px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card img{width:100%;height:160px;object-fit:cover}
+.card-body{padding:12px}
+.card-body h3{font-size:17px}
+.price{color:#ea580c;font-weight:bold;margin:6px 0}
+.card-body button{background:#ea580c;color:#fff;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;width:100%}
+.cart-btn{position:fixed;bottom:20px;right:20px;background:#16a34a;color:#fff;border:none;padding:14px 20px;border-radius:30px;font-weight:bold;cursor:pointer;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;justify-content:center;align-items:center;padding:15px}
+.modal.open{display:flex}
+.modal-box{background:#fff;width:100%;max-width:480px;border-radius:12px;padding:20px;max-height:90vh;overflow:auto}
+.modal-box h2{margin-bottom:12px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+.modal-box button{width:100%;background:#ea580c;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:8px}
+.close{float:right;cursor:pointer;font-size:22px}
+.admin-grid{border-top:1px solid #eee;margin-top:10px;padding-top:10px}
+.food-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.food-row button{background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer}
+</style>
+</head>
 <body>
-<header><div class="logo">Chuka<span> Delivery</span> 🛵</div><div><button type="button" onclick="openAdmin()">Admin</button><button type="button" onclick="openAuth()">Login / Register</button></div></header>
-<div class="hero"><p>📍 Chuka Town • Chuka University • Ndagani</p><h1>Hot Food,<br>Delivered in 30 Mins.</h1><input placeholder="🔍 Search ugali, pilau, chips..." oninput="searchFood(this.value)"><div style="margin-top:10px"><span class="badge">FREE DELIVERY over Ksh 1,000</span> <span class="badge" style="background:#fff;color:#111" id="statusBadge">Connecting to Supabase...</span></div></div>
-<div class="grid" id="foodGrid"><p style="padding:20px">Loading foods from Supabase...</p></div>
-<div class="cart-bar" onclick="openCart()"><div>🛒 <b id="cartCount">0 items</b> • <b id="cartTotal">Ksh 0</b></div><button type="button">View Cart →</button></div>
-<a class="support" href="https://wa.me/254794563831?text=Hi%20Chuka%20Delivery" target="_blank">💬</a>
-<div class="modal" id="authModal"><div class="sheet"><h2 id="authTitle">Create Account</h2><button type="button" onclick="closeModal('authModal')" style="background:#eee;color:#222">✕ Close</button>
-<div id="registerForm"><label>Full Name</label><input id="regName" placeholder="e.g. Kevin Mwangi"><label>Phone Number</label><div style="display:flex;gap:8px"><select id="countryCode" style="width:120px"><option value="+254">🇰🇪 +254</option><option value="+27">🇿🇦 +27</option><option value="+263">🇿🇼 +263</option><option value="+256">🇺🇬 +256</option><option value="+255">🇹🇿 +255</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option></select><input id="regPhone" placeholder="712345678"></div><label>Password</label><input id="regPass" type="password"><label>Confirm Password</label><input id="regPass2" type="password"><button type="button" onclick="register()">Create Account</button><span class="link" onclick="showLogin()">Already have account? Login</span></div>
-<div id="loginForm" style="display:none"><label>Phone</label><input id="loginPhone" placeholder="0712345678"><label>Password</label><input id="loginPass" type="password"><button type="button" onclick="login()">Login</button><span class="link" onclick="showForgot()">Forgot Password?</span><span class="link" onclick="showRegister()">Don't have account? Register</span></div>
-<div id="forgotForm" style="display:none"><label>Phone</label><input id="forgotPhone" placeholder="Phone you registered with"><label>New Password</label><input id="forgotPass" type="password"><label>Confirm New Password</label><input id="forgotPass2" type="password"><button type="button" onclick="resetPass()">Reset Password</button><span class="link" onclick="showLogin()">Back to Login</span></div>
+
+<header>
+<h1>🍔 Chuka Delivery</h1>
+<div>
+<span id="authArea"><button onclick="openModal('authModal')">Login / Register</button></span>
+<button onclick="openModal('adminModal');adminLogin()">Admin</button>
+</div>
+</header>
+
+<div id="statusBar">⏳ Connecting to Supabase...</div>
+
+<div class="container">
+<h2 style="margin-bottom:12px">🍽️ Available Foods</h2>
+<div id="foodGrid" class="grid"><p>Loading foods...</p></div>
+</div>
+
+<button class="cart-btn" onclick="openModal('cartModal')">🛒 View Cart (<span id="cartCount">0</span>)</button>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal"><div class="modal-box">
+<span class="close" onclick="closeModal('authModal')">×</span>
+<h2>Login / Register</h2>
+<p><b>Login</b></p>
+<input id="loginPhone" placeholder="Phone e.g. 0794563831 or 794563831">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<hr style="margin:15px 0">
+<p><b>Register (New Account)</b></p>
+<input id="regName" placeholder="Full Name">
+<input id="regPhone" placeholder="Phone e.g. 794563831">
+<input id="regPass" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<p style="font-size:12px;margin-top:8px;color:#666">Forgot? Enter phone + new password below then Reset.</p>
+<input id="resetPhone" placeholder="Phone for reset">
+<input id="resetPassInput" type="password" placeholder="New Password">
+<button onclick="resetPass()" style="background:#666">Reset Password</button>
 </div></div>
-<div class="modal" id="cartModal"><div class="sheet"><h2>Your Cart 🛒</h2><button type="button" onclick="closeModal('cartModal')" style="background:#eee;color:#222">✕ Close</button><div id="cartItems"></div><label>Delivery Location</label><input id="address" placeholder="e.g. Chuka Uni, Hostel B"><label>Payment</label><select id="payMethod"><option value="M-Pesa STK">M-Pesa STK Push</option><option value="M-Pesa Till 123456">M-Pesa Till 123456</option><option value="Pay on Delivery">Pay on Delivery</option></select><label>M-Pesa Number / Code</label><input id="mpesaInfo" placeholder="0794563831 or Code QK..."><h3 style="margin-top:12px">Total: <span id="finalTotal">Ksh 0</span></h3><button type="button" onclick="placeOrder()">✅ Place Order</button><button type="button" onclick="orderWhatsApp()" style="background:#25D366">Order via WhatsApp - 0794563831</button></div></div>
-<div class="modal" id="adminModal"><div class="sheet"><h2>Admin Panel 🔐</h2><button type="button" onclick="closeModal('adminModal')" style="background:#eee;color:#222">✕ Close</button><div id="adminLogin"><p style="font-size:13px">Default PIN: <b>1234</b></p><label>Admin PIN</label><input id="adminPin" type="password" placeholder="Enter 1234"><button type="button" onclick="adminLogin()">Enter Admin</button></div><div id="adminPanel" style="display:none"><h3>Add Food to Supabase</h3><label>Food Name</label><input id="aName"><label>Category</label><select id="aCat"><option>Local</option><option>Fast Food</option><option>Pizza</option><option>Grill</option><option>Breakfast</option><option>Snacks</option><option>Healthy</option><option>Drinks</option></select><label>Price (Ksh)</label><input id="aPrice" type="number"><label>Description</label><input id="aDesc"><label>Image URL</label><input id="aImg" placeholder="https://..."><button type="button" onclick="saveFood()">💾 Save to Supabase</button><h3 style="margin-top:16px">All Foods (from Supabase)</h3><div id="adminList"></div><h3 style="margin-top:16px">Orders (from Supabase)</h3><div id="adminOrders"></div></div></div></div>
+
+<!-- CART MODAL -->
+<div id="cartModal" class="modal"><div class="modal-box">
+<span class="close" onclick="closeModal('cartModal')">×</span>
+<h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<input id="custName" placeholder="Your Name">
+<input id="custPhone" placeholder="Phone e.g. 0794563831">
+<textarea id="custLocation" placeholder="Delivery Location e.g. Chuka Town, Near Market"></textarea>
+<select id="payMethod"><option value="M-Pesa">M-Pesa</option><option value="Cash on Delivery">Cash on Delivery</option></select>
+<h3 id="cartTotal">Total: Ksh 0</h3>
+<button onclick="placeOrder()">✅ Place Order</button>
+</div></div>
+
+<!-- ADMIN MODAL -->
+<div id="adminModal" class="modal"><div class="modal-box">
+<span class="close" onclick="closeModal('adminModal')">×</span>
+<h2>⚙️ Admin Panel</h2>
+<h3>Add Food to Supabase</h3>
+<input id="fName" placeholder="Food Name e.g. Beef Pilau">
+<select id="fCat"><option>Local</option><option>Fast Food</option><option>Pizza</option><option>Grill</option><option>Breakfast</option><option>Drinks</option></select>
+<input id="fPrice" type="number" placeholder="Price (Ksh) e.g. 250">
+<textarea id="fDesc" placeholder="Description"></textarea>
+<input id="fImg" placeholder="Image URL (optional - leave empty)">
+<button onclick="addFood()">💾 Save to Supabase</button>
+<div class="admin-grid"><h3>All Foods (from Supabase)</h3><div id="adminList"></div></div>
+<div class="admin-grid"><h3>Orders</h3><div id="adminOrders"></div></div>
+</div></div>
+
 <script>
+// ===== 1. WEKA URL NA KEY YAKO HAPA TU =====
 const SUPABASE_URL = "https://qotlkhweotepvhjzyahp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ZLRA4MxSTYqJTLVyFO869Q_ydXotMfc";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-var foods=[]; var cart={}; var search='';
-async function loadFoods(){ try{ const {data, error} = await supabaseClient.from('foods').select('*').order('id'); if(error) throw error; foods = data.map(f=>({id:f.id, name:f.name, cat:f.cat, price:f.price, desc:f.description||'', img:f.img||'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'})); document.getElementById('statusBadge').innerText='✅ Connected to Supabase'; renderFood(); updateCart(); }catch(e){ document.getElementById('foodGrid').innerHTML='<p style="padding:20px">Error connecting to Supabase. Check your Anon Key. Error: '+e.message+'</p>'; } }
-function openAuth(){document.getElementById('authModal').classList.add('open');}
-function openAdmin(){document.getElementById('adminModal').classList.add('open'); renderAdminList(); loadOrders();}
-function openCart(){document.getElementById('cartModal').classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-function searchFood(v){search=v.toLowerCase(); renderFood();}
-function renderFood(){var list=foods.filter(f=>f.name.toLowerCase().includes(search)); document.getElementById('foodGrid').innerHTML=list.map(f=>'<div class="card"><img src="'+f.img+'"><div style="padding:10px"><span class="badge">'+f.cat+'</span><h3 style="font-size:14px">'+f.name+'</h3><p style="font-size:12px;color:#777">'+f.desc+'</p><div style="display:flex;justify-content:space-between"><span class="price">Ksh '+f.price+'</span><span>⭐ 4.8</span></div><button class="add" onclick="addToCart('+f.id+')">+ Add to Order</button></div></div>').join('')||'<p style="padding:20px">No foods found. Add in Admin.</p>';}
-function addToCart(id){cart[id]=(cart[id]||0)+1; updateCart(); openCart();}
-function updateCart(){var c=0,t=0,h=''; for(var id in cart){var f=foods.find(x=>x.id==id); if(!f) continue; c+=cart[id]; t+=f.price*cart[id]; h+='<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px"><span>'+f.name+' x '+cart[id]+'</span><span>Ksh '+(f.price*cart[id])+'</span></div>';} document.getElementById('cartCount').innerText=c+' items'; document.getElementById('cartTotal').innerText='Ksh '+t; var d=t>=1000||t==0?0:100; document.getElementById('finalTotal').innerText='Ksh '+(t+d); document.getElementById('cartItems').innerHTML=h||'Cart is empty.';}
-function showLogin(){document.getElementById('registerForm').style.display='none';document.getElementById('forgotForm').style.display='none';document.getElementById('loginForm').style.display='block';document.getElementById('authTitle').innerText='Welcome Back';}
-function showRegister(){document.getElementById('loginForm').style.display='none';document.getElementById('forgotForm').style.display='none';document.getElementById('registerForm').style.display='block';document.getElementById('authTitle').innerText='Create Account';}
-function showForgot(){document.getElementById('loginForm').style.display='none';document.getElementById('registerForm').style.display='none';document.getElementById('forgotForm').style.display='block';document.getElementById('authTitle').innerText='Forgot Password';}
-function register(){var n=document.getElementById('regName').value,p=document.getElementById('regPhone').value,pass=document.getElementById('regPass').value,pass2=document.getElementById('regPass2').value,code=document.getElementById('countryCode').value; if(!n||!p||!pass) return alert('Fill all fields'); if(pass.length<6) return alert('Password must be 6+'); if(pass!==pass2) return alert('Passwords do not match!'); try{var users=JSON.parse(localStorage.getItem('chuka_users')||'{}'); users[code+p]={name:n,phone:code+p,pass:pass}; localStorage.setItem('chuka_users',JSON.stringify(users));}catch(e){} alert('Welcome '+n+'! Now login.'); showLogin();}
-function login(){var phone=document.getElementById('loginPhone').value,pass=document.getElementById('loginPass').value; try{var users=JSON.parse(localStorage.getItem('chuka_users')||'{}'); var found=Object.values(users).find(u=>u.phone.includes(phone)&&u.pass==pass); if(found){alert('Karibu '+found.name+'!'); closeModal('authModal'); return;}}catch(e){} alert('Wrong phone or password. Register first.');}
-function resetPass(){var phone=document.getElementById('forgotPhone').value,pass=document.getElementById('forgotPass').value,pass2=document.getElementById('forgotPass2').value; if(pass!==pass2) return alert('Passwords do not match!'); try{var users=JSON.parse(localStorage.getItem('chuka_users')||'{}'); var key=Object.keys(users).find(k=>k.includes(phone)); if(!key) return alert('No account found. Register.'); users[key].pass=pass; localStorage.setItem('chuka_users',JSON.stringify(users)); alert('Password reset! Now login.'); showLogin();}catch(e){alert('Error');}}
-async function placeOrder(){ var addr=document.getElementById('address').value; if(!addr) return alert('Add delivery location'); if(Object.keys(cart).length==0) return alert('Cart is empty'); var total=0, items=''; for(var id in cart){var f=foods.find(x=>x.id==id); total+=f.price*cart[id]; items+=f.name+' x '+cart[id]+', ';} var delivery=total>=1000?0:100; var grand=total+delivery; var pay=document.getElementById('payMethod').value; var mpesa=document.getElementById('mpesaInfo').value; var {error}=await supabaseClient.from('orders').insert([{customer_name:'Customer',phone:mpesa,items:items,total:grand,address:addr,payment_method:pay,mpesa_code:mpesa,status:'Pending'}]); if(error) return alert('Order failed: '+error.message); alert('Order Received! 🛵 Rider on the way to: '+addr+' Total Ksh '+grand); cart={}; updateCart(); closeModal('cartModal'); loadOrders(); }
-function orderWhatsApp(){var text='Hi Chuka Delivery, I want to order:%0A'; for(var id in cart){var f=foods.find(x=>x.id==id); text+=f.name+' x '+cart[id]+'%0A';} text+='Delivery: '+document.getElementById('address').value; window.open('https://wa.me/254794563831?text='+text,'_blank');}
-function adminLogin(){if(document.getElementById('adminPin').value=='1234'){document.getElementById('adminLogin').style.display='none';document.getElementById('adminPanel').style.display='block';renderAdminList();loadOrders();}else alert('Wrong PIN. Try 1234');}
-function renderAdminList(){document.getElementById('adminList').innerHTML=foods.map(f=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px"><span>'+f.name+' - Ksh '+f.price+'</span><button onclick="deleteFood('+f.id+')" style="width:auto;padding:5px 10px;background:#e00;margin:0">Delete</button></div>').join('');}
-async function deleteFood(id){if(!confirm('Delete?')) return; await supabaseClient.from('foods').delete().eq('id',id); loadFoods();}
-async function saveFood(){var name=document.getElementById('aName').value,price=parseInt(document.getElementById('aPrice').value); if(!name||!price) return alert('Enter name and price'); var {error}=await supabaseClient.from('foods').insert([{name:name,cat:document.getElementById('aCat').value,price:price,description:document.getElementById('aDesc').value,img:document.getElementById('aImg').value||'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500'}]); if(error) return alert(error.message); alert('Saved to Supabase!'); loadFoods();}
-async function loadOrders(){var {data}=await supabaseClient.from('orders').select('*').order('id',{ascending:false}).limit(10); if(!data) return; document.getElementById('adminOrders').innerHTML=data.map(o=>'<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin-bottom:8px;font-size:13px"><b>'+o.created_at+'</b><br>'+o.items+'<br>Total: Ksh '+o.total+' | '+o.payment_method+'<br>To: '+o.address+'</div>').join('')||'No orders yet.';}
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ===== 2. PHONE NORMALIZATION - 079, 794, +254 zote sawa =====
+function cleanPhone(p){
+  p = String(p||'').replace(/\s/g,'').replace(/^\+/,'');
+  if(p.startsWith('254')) p = p.slice(3);
+  if(p.startsWith('0')) p = p.slice(1);
+  return p;
+}
+
+let foods = [];
+let cart = JSON.parse(localStorage.getItem('chuka_cart')||'[]');
+
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function logout(){ localStorage.removeItem('chuka_current_user'); location.reload(); }
+
+function updateAuthUI(){
+  var u = localStorage.getItem('chuka_current_user');
+  if(u){
+    try{ var f=JSON.parse(u);
+      document.getElementById('authArea').innerHTML = 'Karibu '+f.name+' | <button onclick="logout()">Logout</button>';
+    }catch(e){}
+  }
+}
+
+function register(){
+  var name=document.getElementById('regName').value.trim();
+  var phone=cleanPhone(document.getElementById('regPhone').value);
+  var pass=document.getElementById('regPass').value;
+  if(!name||!phone||!pass){ alert('Jaza Name, Phone na Password'); return; }
+  var users=JSON.parse(localStorage.getItem('chuka_users')||'{}');
+  if(users[phone]){ alert('Account already exists. Please Login.'); return; }
+  users[phone]={name:name,phone:phone,pass:pass};
+  localStorage.setItem('chuka_users',JSON.stringify(users));
+  localStorage.setItem('chuka_current_user',JSON.stringify({name:name,phone:phone}));
+  updateAuthUI(); closeModal('authModal');
+  alert('Karibu '+name+'! Account created. You are now logged in.');
+}
+
+function login(){
+  var phone=cleanPhone(document.getElementById('loginPhone').value);
+  var pass=document.getElementById('loginPass').value;
+  if(!phone||!pass){ alert('Weka phone na password'); return; }
+  try{
+    var users=JSON.parse(localStorage.getItem('chuka_users')||'{}');
+    var found=Object.values(users).find(function(u){ return cleanPhone(u.phone)==phone && u.pass==pass; });
+    if(found){
+      localStorage.setItem('chuka_current_user',JSON.stringify(found));
+      updateAuthUI(); closeModal('authModal');
+      alert('Karibu '+found.name+'!'); return;
+    }
+  }catch(e){}
+  alert('Wrong phone or password. Register first.');
+}
+
+function resetPass(){
+  var phone=cleanPhone(document.getElementById('resetPhone').value);
+  var np=document.getElementById('resetPassInput').value;
+  var users=JSON.parse(localStorage.getItem('chuka_users')||'{}');
+  if(users[phone] && np){ users[phone].pass=np; localStorage.setItem('chuka_users',JSON.stringify(users)); alert('Password reset! Now login with new password.'); }
+  else alert('Phone not found. Register first.');
+}
+
+async function loadFoods(){
+  try{
+    const {data,error} = await supabaseClient.from('foods').select('*').order('id');
+    if(error) throw error;
+    foods = data||[];
+    document.getElementById('statusBar').innerHTML='✅ Connected to Supabase';
+    document.getElementById('statusBar').style.background='#dcfce7';
+    renderFoods(); renderAdminList();
+  }catch(e){
+    document.getElementById('statusBar').innerHTML='❌ Supabase Error: '+e.message+' - Check URL / KEY';
+    document.getElementById('statusBar').style.background='#fecaca';
+    document.getElementById('foodGrid').innerHTML='<p>Failed to load foods. Check Supabase URL / KEY.</p>';
+  }
+}
+
+function renderFoods(){
+  var grid=document.getElementById('foodGrid');
+  if(!foods.length){ grid.innerHTML='<p>No foods yet. Admin add foods.</p>'; return; }
+  grid.innerHTML = foods.map(function(f){
+    var img = f.image_url || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500';
+    return '<div class="card"><img src="'+img+'"><div class="card-body"><h3>'+f.name+'</h3><p style="color:#666;font-size:13px">'+(f.description||'')+'</p><p class="price">Ksh '+f.price+'</p><button onclick="addToCart('+f.id+')">+ Add to Order</button></div></div>';
+  }).join('');
+}
+
+function renderAdminList(){
+  var el=document.getElementById('adminList');
+  if(!foods.length){ el.innerHTML='<p>No foods</p>'; return; }
+  el.innerHTML = foods.map(function(f){
+    return '<div class="food-row"><span>'+f.name+' - Ksh '+f.price+'</span><button onclick="deleteFood('+f.id+')">Delete</button></div>';
+  }).join('');
+}
+
+function addToCart(id){
+  var f=foods.find(function(x){return x.id==id});
+  if(!f) return;
+  cart.push(f); localStorage.setItem('chuka_cart',JSON.stringify(cart));
+  document.getElementById('cartCount').innerText=cart.length;
+  alert(f.name+' added to cart!');
+}
+function renderCart(){
+  var el=document.getElementById('cartItems');
+  if(!cart.length){ el.innerHTML='<p>Cart is empty</p>'; document.getElementById('cartTotal').innerText='Total: Ksh 0'; return; }
+  var total=0; el.innerHTML=cart.map(function(f,i){ total+=Number(f.price); return '<p>'+f.name+' - Ksh '+f.price+' <button onclick="removeCart('+i+')" style="width:auto;padding:2px 8px;background:#ef4444">x</button></p>'; }).join('');
+  document.getElementById('cartTotal').innerText='Total: Ksh '+total;
+}
+function removeCart(i){ cart.splice(i,1); localStorage.setItem('chuka_cart',JSON.stringify(cart)); document.getElementById('cartCount').innerText=cart.length; renderCart(); }
+
+// Cart modal open hook
+var _origOpen=openModal;
+openModal=function(id){ _origOpen(id); if(id=='cartModal') renderCart(); if(id=='adminModal') loadOrders(); }
+
+async function placeOrder(){
+  if(!cart.length){ alert('Cart is empty. Add food first.'); return; }
+  var name=document.getElementById('custName').value.trim();
+  var phone=cleanPhone(document.getElementById('custPhone').value);
+  var loc=document.getElementById('custLocation').value.trim();
+  var pay=document.getElementById('payMethod').value;
+  var cur=localStorage.getItem('chuka_current_user');
+  if(cur && !name){ try{ name=JSON.parse(cur).name; }catch(e){} }
+  if(cur && !phone){ try{ phone=JSON.parse(cur).phone; }catch(e){} }
+  if(!name){ alert('Weka Your Name'); return; }
+  if(!phone){ alert('Weka Phone'); return; }
+  if(!loc){ alert('Weka Delivery Location'); return; }
+  var total=cart.reduce(function(s,f){return s+Number(f.price)},0);
+  var itemsText=cart.map(function(f){return f.name+' (Ksh '+f.price+')'}).join(', ');
+  try{
+    const {data,error}=await supabaseClient.from('orders').insert([{
+      customer_name:name, phone:phone, location:loc, items:itemsText, total:total, payment_method:pay, status:'pending'
+    }]);
+    if(error) throw error;
+    cart=[]; localStorage.setItem('chuka_cart',JSON.stringify(cart));
+    document.getElementById('cartCount').innerText='0';
+    closeModal('cartModal');
+    alert('✅ Order Placed! Total Ksh '+total+'. Tutakupigia '+phone+' soon.');
+  }catch(e){
+    alert('❌ Order failed: '+e.message+'\n\nNenda Supabase > SQL Editor > Run:\nALTER TABLE orders DISABLE ROW LEVEL SECURITY;');
+  }
+}
+
+function adminLogin(){
+  var pin=prompt('Enter Admin PIN');
+  if(pin!=='1234'){ alert('Wrong PIN'); closeModal('adminModal'); return; }
+  loadOrders();
+}
+async function loadOrders(){
+  try{
+    const {data}=await supabaseClient.from('orders').select('*').order('id',{ascending:false}).limit(20);
+    var el=document.getElementById('adminOrders');
+    if(!data||!data.length){ el.innerHTML='<p>No orders yet</p>'; return; }
+    el.innerHTML=data.map(function(o){ return '<div style="border-bottom:1px solid #eee;padding:8px 0"><b>'+o.customer_name+'</b> - '+o.phone+'<br>'+o.location+'<br>'+o.items+'<br><b>Ksh '+o.total+'</b> - '+o.status+'</div>'; }).join('');
+  }catch(e){}
+}
+async function addFood(){
+  var name=document.getElementById('fName').value.trim();
+  var cat=document.getElementById('fCat').value;
+  var price=Number(document.getElementById('fPrice').value);
+  var desc=document.getElementById('fDesc').value.trim();
+  var img=document.getElementById('fImg').value.trim();
+  if(!name||!price){ alert('Weka Food Name na Price'); return; }
+  try{
+    const {error}=await supabaseClient.from('foods').insert([{name:name,category:cat,price:price,description:desc,image_url:img||null,available:true}]);
+    if(error) throw error;
+    alert('✅ Saved to Supabase!');
+    document.getElementById('fName').value=''; document.getElementById('fPrice').value=''; document.getElementById('fDesc').value=''; document.getElementById('fImg').value='';
+    loadFoods();
+  }catch(e){ alert('❌ Save failed: '+e.message); }
+}
+async function deleteFood(id){
+  if(!confirm('Delete this food?')) return;
+  await supabaseClient.from('foods').delete().eq('id',id);
+  loadFoods();
+}
+
+// Init
+document.getElementById('cartCount').innerText=cart.length;
+updateAuthUI();
 loadFoods();
 </script>
-</body></html>
+</body>
+</html>
